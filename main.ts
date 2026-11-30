@@ -30,6 +30,19 @@ if (chars.length < 1 || chars.length > 199 || blank) {
   process.exit(1);
 }
 
+// The brief wants one tight sentence, not two claims. The character
+// gate alone would let a second sentence through, so enforce it here:
+// split on sentence-ending punctuation and require exactly one
+// non-empty piece. (The two em-dashes are not sentence ends.)
+const sentences = ENTRY.split(/[.!?]+/).filter((s) => s.trim() !== "");
+if (sentences.length !== 1) {
+  console.error(
+    `entry rejected by local gate: ${sentences.length} sentences ` +
+      `(must be exactly 1).`,
+  );
+  process.exit(1);
+}
+
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 mkdirSync(outDir, { recursive: true });
 const outPath = join(outDir, "entry.txt");
